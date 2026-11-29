@@ -312,14 +312,14 @@ jobs:
 
   # droidtop vendors this library as vendor/mytop-net, pointing at this repository (its .gitmodules).
   droidtop:
-    uses: mytop-project/droidtop/.github/workflows/library-check.yml@main
+    uses: mytop-project/droidtop/.github/workflows/library-check.yml@develop
     with:
       submodule: vendor/mytop-net
       ref: ${{ github.sha }}
 
   # Enginehost vendors this library as vendor/mytop-net, pointing at this repository (its .gitmodules).
   enginehost:
-    uses: mytop-project/enginehost/.github/workflows/library-check.yml@main
+    uses: mytop-project/enginehost/.github/workflows/library-check.yml@develop
     with:
       submodule: vendor/mytop-net
       ref: ${{ github.sha }}
