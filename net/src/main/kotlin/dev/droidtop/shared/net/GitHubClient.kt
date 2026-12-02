@@ -105,20 +105,14 @@ class GitHubClient(
             if (status !in 200..299) throw failure(connection.getHeaderField("X-RateLimit-Remaining"), connection.getHeaderField("X-RateLimit-Reset"), status)
             val total = connection.contentLengthLong
             if (total > maxBytes) throw TooLarge(maxBytes)
-            var copied = 0L
-            val buffer = ByteArray(64 * 1024)
-            connection.inputStream.use { input ->
-                while (true) {
-                    val read = input.read(buffer)
-                    if (read < 0) break
-                    copied += read
-                    if (copied > maxBytes) throw TooLarge(maxBytes)
-                    sink.write(buffer, 0, read)
-                    onProgress(copied, total)
+            return connection.inputStream.use { input ->
+                try {
+                    BoundedStreamCopy.copy(input, sink, maxBytes, total) { copied -> onProgress(copied, total) }
+                } catch (failure: BoundedStreamCopy.Failure) {
+                    if (failure.kind == BoundedStreamCopy.FailureKind.BYTE_LIMIT) throw TooLarge(maxBytes)
+                    throw failure
                 }
             }
-            if (total >= 0 && copied != total) throw IOException("download ended after $copied of $total bytes")
-            return copied
         } finally {
             connection.disconnect()
         }
