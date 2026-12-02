@@ -106,12 +106,7 @@ class GitHubClient(
             val total = connection.contentLengthLong
             if (total > maxBytes) throw TooLarge(maxBytes)
             return connection.inputStream.use { input ->
-                try {
-                    BoundedStreamCopy.copy(input, sink, maxBytes, total) { copied -> onProgress(copied, total) }
-                } catch (failure: BoundedStreamCopy.Failure) {
-                    if (failure.kind == BoundedStreamCopy.FailureKind.BYTE_LIMIT) throw TooLarge(maxBytes)
-                    throw failure
-                }
+                copyAtMost(input, sink, maxBytes, total) { copied -> onProgress(copied, total) }
             }
         } finally {
             connection.disconnect()
@@ -123,14 +118,21 @@ class GitHubClient(
 
     private fun readAtMost(input: InputStream, limit: Long): ByteArray {
         val out = ByteArrayOutputStream()
-        val buffer = ByteArray(16 * 1024)
-        while (true) {
-            val read = input.read(buffer)
-            if (read < 0) break
-            if (out.size() + read.toLong() > limit) throw TooLarge(limit)
-            out.write(buffer, 0, read)
-        }
+        copyAtMost(input, out, limit)
         return out.toByteArray()
+    }
+
+    private fun copyAtMost(
+        input: InputStream,
+        sink: OutputStream,
+        limit: Long,
+        expectedBytes: Long = -1,
+        progress: (Long) -> Unit = {},
+    ): Long = try {
+        BoundedStreamCopy.copy(input, sink, limit, expectedBytes, progress = progress)
+    } catch (failure: BoundedStreamCopy.Failure) {
+        if (failure.kind == BoundedStreamCopy.FailureKind.BYTE_LIMIT) throw TooLarge(limit)
+        throw failure
     }
 
     companion object {
