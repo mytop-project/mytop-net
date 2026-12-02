@@ -1,3 +1,26 @@
+public final class dev/droidtop/shared/net/BoundedStreamCopy {
+	public static final field INSTANCE Ldev/droidtop/shared/net/BoundedStreamCopy;
+	public final fun copy (Ljava/io/InputStream;Ljava/io/OutputStream;JJLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)J
+	public static synthetic fun copy$default (Ldev/droidtop/shared/net/BoundedStreamCopy;Ljava/io/InputStream;Ljava/io/OutputStream;JJLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)J
+}
+
+public final class dev/droidtop/shared/net/BoundedStreamCopy$Failure : java/io/IOException {
+	public fun <init> (Ldev/droidtop/shared/net/BoundedStreamCopy$FailureKind;Ljava/lang/String;Ljava/io/IOException;)V
+	public synthetic fun <init> (Ldev/droidtop/shared/net/BoundedStreamCopy$FailureKind;Ljava/lang/String;Ljava/io/IOException;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getKind ()Ldev/droidtop/shared/net/BoundedStreamCopy$FailureKind;
+}
+
+public final class dev/droidtop/shared/net/BoundedStreamCopy$FailureKind : java/lang/Enum {
+	public static final field BYTE_LIMIT Ldev/droidtop/shared/net/BoundedStreamCopy$FailureKind;
+	public static final field DECLARED_LENGTH_EXCEEDED Ldev/droidtop/shared/net/BoundedStreamCopy$FailureKind;
+	public static final field DECLARED_LENGTH_SHORT Ldev/droidtop/shared/net/BoundedStreamCopy$FailureKind;
+	public static final field READ Ldev/droidtop/shared/net/BoundedStreamCopy$FailureKind;
+	public static final field WRITE Ldev/droidtop/shared/net/BoundedStreamCopy$FailureKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/droidtop/shared/net/BoundedStreamCopy$FailureKind;
+	public static fun values ()[Ldev/droidtop/shared/net/BoundedStreamCopy$FailureKind;
+}
+
 public final class dev/droidtop/shared/net/GitHubAuth {
 	public static final field Companion Ldev/droidtop/shared/net/GitHubAuth$Companion;
 	public static final field MAX_REDIRECTS I
