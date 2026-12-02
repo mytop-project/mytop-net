@@ -34,7 +34,7 @@ object BoundedStreamCopy {
                 throw Failure(FailureKind.READ, "Could not read the response", failure)
             }
             if (count < 0) break
-            if (count == 0) continue
+            if (count == 0) throw Failure(FailureKind.READ, "The response stopped making progress")
             if (done > maxBytes - count) throw Failure(FailureKind.BYTE_LIMIT, "The response exceeds its byte limit")
             if (expectedBytes >= 0 && done > expectedBytes - count) {
                 throw Failure(FailureKind.DECLARED_LENGTH_EXCEEDED, "The response exceeds its declared length")

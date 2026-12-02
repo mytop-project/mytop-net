@@ -76,6 +76,17 @@ class BoundedStreamCopyTest {
         assertSame(writeError, write.cause)
     }
 
+    @Test fun `zero-byte read fails without spinning or accepting a partial response`() {
+        val source = object : InputStream() {
+            override fun read(): Int = error("Unexpected single-byte read")
+            override fun read(bytes: ByteArray, offset: Int, length: Int): Int = 0
+        }
+        val failure = assertThrows(BoundedStreamCopy.Failure::class.java) {
+            BoundedStreamCopy.copy(source, ByteArrayOutputStream(), maxBytes = 16)
+        }
+        assertEquals(FailureKind.READ, failure.kind)
+    }
+
     @Test fun `caller cancellation stops further reads and preserves its exception`() {
         val input = Input(ByteArray(128 * 1024) { it.toByte() })
         val output = Output()
