@@ -79,7 +79,12 @@ class BoundedStreamCopyTest {
     @Test fun `zero-byte read fails without spinning or accepting a partial response`() {
         val source = object : InputStream() {
             override fun read(): Int = error("Unexpected single-byte read")
-            override fun read(bytes: ByteArray, offset: Int, length: Int): Int = 0
+            private var read = false
+            override fun read(bytes: ByteArray, offset: Int, length: Int): Int {
+                check(!read) { "A no-progress read must not be retried" }
+                read = true
+                return 0
+            }
         }
         val failure = assertThrows(BoundedStreamCopy.Failure::class.java) {
             BoundedStreamCopy.copy(source, ByteArrayOutputStream(), maxBytes = 16)
