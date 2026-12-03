@@ -21,7 +21,7 @@ class GitHubClient(
     private val downloadTimeouts: Timeouts = Timeouts(20_000, 120_000),
     /**
      * Told of every answer: the address (query cut), the status, and `X-RateLimit-Remaining` when GitHub sent it. An app logs
-     * from here, so a refresh that runs dry says so in its own log as well as on screen (mytop-project/tracker#550). Never given
+     * from here, so a refresh that runs dry says so in its own log as well as on screen (Droidtop/tracker#550). Never given
      * a header or the token.
      */
     private val onResponse: (url: String, status: Int, rateLimitRemaining: String?) -> Unit = { _, _, _ -> },
@@ -105,20 +105,9 @@ class GitHubClient(
             if (status !in 200..299) throw failure(connection.getHeaderField("X-RateLimit-Remaining"), connection.getHeaderField("X-RateLimit-Reset"), status)
             val total = connection.contentLengthLong
             if (total > maxBytes) throw TooLarge(maxBytes)
-            var copied = 0L
-            val buffer = ByteArray(64 * 1024)
-            connection.inputStream.use { input ->
-                while (true) {
-                    val read = input.read(buffer)
-                    if (read < 0) break
-                    copied += read
-                    if (copied > maxBytes) throw TooLarge(maxBytes)
-                    sink.write(buffer, 0, read)
-                    onProgress(copied, total)
-                }
+            return connection.inputStream.use { input ->
+                copyAtMost(input, sink, maxBytes, total) { copied -> onProgress(copied, total) }
             }
-            if (total >= 0 && copied != total) throw IOException("download ended after $copied of $total bytes")
-            return copied
         } finally {
             connection.disconnect()
         }
@@ -129,14 +118,21 @@ class GitHubClient(
 
     private fun readAtMost(input: InputStream, limit: Long): ByteArray {
         val out = ByteArrayOutputStream()
-        val buffer = ByteArray(16 * 1024)
-        while (true) {
-            val read = input.read(buffer)
-            if (read < 0) break
-            if (out.size() + read.toLong() > limit) throw TooLarge(limit)
-            out.write(buffer, 0, read)
-        }
+        copyAtMost(input, out, limit)
         return out.toByteArray()
+    }
+
+    private fun copyAtMost(
+        input: InputStream,
+        sink: OutputStream,
+        limit: Long,
+        expectedBytes: Long = -1,
+        progress: (Long) -> Unit = {},
+    ): Long = try {
+        BoundedStreamCopy.copy(input, sink, limit, expectedBytes, progress = progress)
+    } catch (failure: BoundedStreamCopy.Failure) {
+        if (failure.kind == BoundedStreamCopy.FailureKind.BYTE_LIMIT) throw TooLarge(limit)
+        throw failure
     }
 
     companion object {

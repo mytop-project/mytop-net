@@ -3,6 +3,9 @@ package dev.droidtop.shared.net
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import dev.droidtop.shared.net.BoundedStreamCopy.FailureKind
 import java.util.concurrent.CancellationException
 import org.junit.Assert.*
 import org.junit.Test
@@ -33,14 +36,60 @@ class BoundedStreamCopyTest {
     }
 
     @Test fun `a short declared body and excess bytes fail instead of succeeding`() {
-        for ((max, expected) in listOf(10L to 4L, 10L to 2L, 2L to -1L, 0L to -1L)) {
+        val cases = listOf(
+            Triple(10L, 4L, FailureKind.DECLARED_LENGTH_SHORT),
+            Triple(10L, 2L, FailureKind.DECLARED_LENGTH_EXCEEDED),
+            Triple(2L, -1L, FailureKind.BYTE_LIMIT),
+            Triple(0L, -1L, FailureKind.BYTE_LIMIT),
+        )
+        for ((max, expected, kind) in cases) {
             val input = Input(byteArrayOf(1, 2, 3))
             val output = Output()
-            assertThrows(IOException::class.java) { BoundedStreamCopy.copy(input, output, max, expected) }
+            val failure = assertThrows(BoundedStreamCopy.Failure::class.java) {
+                BoundedStreamCopy.copy(input, output, max, expected)
+            }
+            assertEquals(kind, failure.kind)
             assertFalse(input.closed); assertFalse(output.closed); assertFalse(output.flushed)
             assertTrue(output.size().toLong() <= max)
             if (expected >= 0) assertTrue(output.size().toLong() <= expected)
         }
+    }
+
+    @Test fun `stream read and write failures keep their original cause`() {
+        val readError = IOException("response closed")
+        val writeError = IOException("destination closed")
+        val input = object : InputStream() {
+            override fun read(): Int = throw readError
+        }
+        val output = object : OutputStream() {
+            override fun write(value: Int) = throw writeError
+        }
+        val read = assertThrows(BoundedStreamCopy.Failure::class.java) {
+            BoundedStreamCopy.copy(input, Output(), 1)
+        }
+        val write = assertThrows(BoundedStreamCopy.Failure::class.java) {
+            BoundedStreamCopy.copy(Input(byteArrayOf(1)), output, 1)
+        }
+        assertEquals(FailureKind.READ, read.kind)
+        assertEquals(FailureKind.WRITE, write.kind)
+        assertSame(readError, read.cause)
+        assertSame(writeError, write.cause)
+    }
+
+    @Test fun `zero-byte read fails without spinning or accepting a partial response`() {
+        val source = object : InputStream() {
+            override fun read(): Int = error("Unexpected single-byte read")
+            private var read = false
+            override fun read(bytes: ByteArray, offset: Int, length: Int): Int {
+                check(!read) { "A no-progress read must not be retried" }
+                read = true
+                return 0
+            }
+        }
+        val failure = assertThrows(BoundedStreamCopy.Failure::class.java) {
+            BoundedStreamCopy.copy(source, ByteArrayOutputStream(), maxBytes = 16)
+        }
+        assertEquals(FailureKind.READ, failure.kind)
     }
 
     @Test fun `caller cancellation stops further reads and preserves its exception`() {
