@@ -310,9 +310,9 @@ jobs:
           done
           echo "$checked crates compared"
 
-  # droidtop vendors this library as vendor/mytop-net, pointing at this repository (its .gitmodules).
+  # OniiDroid (the repository formerly named droidtop) vendors this library as vendor/mytop-net, pointing at this repository (its .gitmodules).
   droidtop:
-    uses: mytop-project/droidtop/.github/workflows/library-check.yml@develop
+    uses: mytop-project/oniidroid/.github/workflows/library-check.yml@develop
     with:
       submodule: vendor/mytop-net
       ref: ${{ github.sha }}
