@@ -319,7 +319,7 @@ jobs:
 
   # Enginehost vendors this library as vendor/mytop-net, pointing at this repository (its .gitmodules).
   enginehost:
-    uses: mytop-project/enginehost/.github/workflows/library-check.yml@develop
+    uses: Enginehost-project/enginehost/.github/workflows/library-check.yml@develop
     with:
       submodule: vendor/mytop-net
       ref: ${{ github.sha }}
