@@ -1,0 +1,48 @@
+pub mod net_tailscale
+pub enum net_tailscale::Error
+pub net_tailscale::Error::Io(core::io::error::Error)
+pub net_tailscale::Error::Reply(alloc::string::String)
+pub net_tailscale::Error::Status(u16)
+impl core::convert::From<core::io::error::Error> for net_tailscale::Error
+pub fn net_tailscale::Error::from(core::io::error::Error) -> Self
+impl core::error::Error for net_tailscale::Error
+pub fn net_tailscale::Error::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for net_tailscale::Error
+pub fn net_tailscale::Error::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for net_tailscale::Error
+pub fn net_tailscale::Error::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub enum net_tailscale::Tailnet
+pub net_tailscale::Tailnet::Absent
+pub net_tailscale::Tailnet::Present
+pub net_tailscale::Tailnet::Present::me: core::option::Option<net_tailscale::Peer>
+pub net_tailscale::Tailnet::Present::peers: alloc::vec::Vec<net_tailscale::Peer>
+pub net_tailscale::Tailnet::Present::state: alloc::string::String
+impl net_tailscale::Tailnet
+pub fn net_tailscale::Tailnet::online_addresses(&self) -> alloc::vec::Vec<alloc::string::String>
+pub fn net_tailscale::Tailnet::running(&self) -> bool
+impl core::clone::Clone for net_tailscale::Tailnet
+pub fn net_tailscale::Tailnet::clone(&self) -> Self
+impl core::cmp::Eq for net_tailscale::Tailnet
+impl core::cmp::PartialEq for net_tailscale::Tailnet
+pub fn net_tailscale::Tailnet::eq(&self, &Self) -> bool
+impl core::fmt::Debug for net_tailscale::Tailnet
+pub fn net_tailscale::Tailnet::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for net_tailscale::Tailnet
+pub struct net_tailscale::Peer
+pub net_tailscale::Peer::addresses: alloc::vec::Vec<alloc::string::String>
+pub net_tailscale::Peer::dns_name: alloc::string::String
+pub net_tailscale::Peer::host_name: alloc::string::String
+pub net_tailscale::Peer::online: bool
+pub net_tailscale::Peer::os: alloc::string::String
+impl core::clone::Clone for net_tailscale::Peer
+pub fn net_tailscale::Peer::clone(&self) -> Self
+impl core::cmp::Eq for net_tailscale::Peer
+impl core::cmp::PartialEq for net_tailscale::Peer
+pub fn net_tailscale::Peer::eq(&self, &Self) -> bool
+impl core::fmt::Debug for net_tailscale::Peer
+pub fn net_tailscale::Peer::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for net_tailscale::Peer
+pub const net_tailscale::LOCALAPI_HOST: &str
+pub fn net_tailscale::get<S: alloc::io::read::Read + core::io::write::Write>(&mut S, &str) -> core::result::Result<alloc::vec::Vec<u8>, net_tailscale::Error>
+pub fn net_tailscale::parse_status(&[u8]) -> core::result::Result<net_tailscale::Tailnet, net_tailscale::Error>
+pub fn net_tailscale::status() -> core::result::Result<net_tailscale::Tailnet, net_tailscale::Error>

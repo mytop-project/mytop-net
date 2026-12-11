@@ -1,0 +1,286 @@
+pub mod net_remote
+#[non_exhaustive] pub enum net_remote::Error
+pub net_remote::Error::BadPath(alloc::string::String)
+pub net_remote::Error::HostKeyChanged
+pub net_remote::Error::HostKeyChanged::expected: alloc::string::String
+pub net_remote::Error::HostKeyChanged::found: alloc::string::String
+pub net_remote::Error::HostKeyUnknown(alloc::string::String)
+pub net_remote::Error::Io(core::io::error::Error)
+pub net_remote::Error::NotEncrypted
+pub net_remote::Error::NotFound(alloc::string::String)
+pub net_remote::Error::Protocol(alloc::string::String)
+pub net_remote::Error::Refused(alloc::string::String)
+pub net_remote::Error::SignInRefused
+pub net_remote::Error::Unreachable(alloc::string::String)
+impl core::convert::From<core::io::error::Error> for net_remote::Error
+pub fn net_remote::Error::from(core::io::error::Error) -> Self
+impl core::convert::From<net_remote::Error> for core::io::error::Error
+pub fn core::io::error::Error::from(net_remote::Error) -> Self
+impl core::error::Error for net_remote::Error
+pub fn net_remote::Error::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for net_remote::Error
+pub fn net_remote::Error::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for net_remote::Error
+pub fn net_remote::Error::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+#[non_exhaustive] pub struct net_remote::Entry
+pub net_remote::Entry::is_dir: bool
+pub net_remote::Entry::mtime_ms: i64
+pub net_remote::Entry::name: alloc::string::String
+pub net_remote::Entry::size: u64
+impl net_remote::Entry
+pub fn net_remote::Entry::new(impl core::convert::Into<alloc::string::String>, bool, u64, i64) -> net_remote::Entry
+impl core::clone::Clone for net_remote::Entry
+pub fn net_remote::Entry::clone(&self) -> Self
+impl core::cmp::Eq for net_remote::Entry
+impl core::cmp::PartialEq for net_remote::Entry
+pub fn net_remote::Entry::eq(&self, &Self) -> bool
+impl core::fmt::Debug for net_remote::Entry
+pub fn net_remote::Entry::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for net_remote::Entry
+pub struct net_remote::LocalFolder
+impl net_remote::LocalFolder
+pub fn net_remote::LocalFolder::local_path(&self, &net_remote::RemotePath) -> std::path::PathBuf
+pub fn net_remote::LocalFolder::new(impl core::convert::Into<std::path::PathBuf>) -> net_remote::LocalFolder
+pub fn net_remote::LocalFolder::root(&self) -> &std::path::Path
+impl core::clone::Clone for net_remote::LocalFolder
+pub fn net_remote::LocalFolder::clone(&self) -> Self
+impl core::fmt::Debug for net_remote::LocalFolder
+pub fn net_remote::LocalFolder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl net_remote::Remote for net_remote::LocalFolder
+pub fn net_remote::LocalFolder::list(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<net_remote::Entry>>
+pub fn net_remote::LocalFolder::make_dirs(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::LocalFolder::read(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::LocalFolder::read_into(&self, &net_remote::RemotePath, &mut dyn core::io::write::Write) -> net_remote::Result<u64>
+pub fn net_remote::LocalFolder::read_range(&self, &net_remote::RemotePath, u64, u64) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::LocalFolder::remove(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::LocalFolder::rename(&self, &net_remote::RemotePath, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::LocalFolder::stat(&self, &net_remote::RemotePath) -> net_remote::Result<core::option::Option<net_remote::Entry>>
+pub fn net_remote::LocalFolder::write(&self, &net_remote::RemotePath, &[u8]) -> net_remote::Result<()>
+pub fn net_remote::LocalFolder::write_from(&self, &net_remote::RemotePath, &mut dyn alloc::io::read::Read) -> net_remote::Result<u64>
+pub struct net_remote::RemotePath(_)
+impl net_remote::RemotePath
+pub fn net_remote::RemotePath::as_str(&self) -> &str
+pub fn net_remote::RemotePath::is_root(&self) -> bool
+pub fn net_remote::RemotePath::join(&self, &str) -> net_remote::Result<net_remote::RemotePath>
+pub fn net_remote::RemotePath::name(&self) -> &str
+pub fn net_remote::RemotePath::new(&str) -> net_remote::Result<net_remote::RemotePath>
+pub fn net_remote::RemotePath::parent(&self) -> core::option::Option<net_remote::RemotePath>
+pub fn net_remote::RemotePath::root() -> net_remote::RemotePath
+pub fn net_remote::RemotePath::segments(&self) -> impl core::iter::traits::iterator::Iterator<Item = &str>
+impl core::clone::Clone for net_remote::RemotePath
+pub fn net_remote::RemotePath::clone(&self) -> Self
+impl core::cmp::Eq for net_remote::RemotePath
+impl core::cmp::Ord for net_remote::RemotePath
+pub fn net_remote::RemotePath::cmp(&self, &Self) -> core::cmp::Ordering
+impl core::cmp::PartialEq for net_remote::RemotePath
+pub fn net_remote::RemotePath::eq(&self, &Self) -> bool
+impl core::cmp::PartialOrd for net_remote::RemotePath
+pub fn net_remote::RemotePath::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for net_remote::RemotePath
+pub fn net_remote::RemotePath::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for net_remote::RemotePath
+pub fn net_remote::RemotePath::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for net_remote::RemotePath
+pub fn net_remote::RemotePath::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::StructuralPartialEq for net_remote::RemotePath
+pub struct net_remote::S3
+impl net_remote::S3
+pub fn net_remote::S3::new(net_remote::S3Config) -> net_remote::Result<net_remote::S3>
+impl net_remote::Remote for net_remote::S3
+pub fn net_remote::S3::list(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<net_remote::Entry>>
+pub fn net_remote::S3::make_dirs(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::S3::read(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::S3::read_into(&self, &net_remote::RemotePath, &mut dyn core::io::write::Write) -> net_remote::Result<u64>
+pub fn net_remote::S3::read_range(&self, &net_remote::RemotePath, u64, u64) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::S3::remove(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::S3::rename(&self, &net_remote::RemotePath, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::S3::stat(&self, &net_remote::RemotePath) -> net_remote::Result<core::option::Option<net_remote::Entry>>
+pub fn net_remote::S3::write(&self, &net_remote::RemotePath, &[u8]) -> net_remote::Result<()>
+pub fn net_remote::S3::write_from(&self, &net_remote::RemotePath, &mut dyn alloc::io::read::Read) -> net_remote::Result<u64>
+#[non_exhaustive] pub struct net_remote::S3Config
+pub net_remote::S3Config::access_key: alloc::string::String
+pub net_remote::S3Config::allow_plain_http: bool
+pub net_remote::S3Config::bucket: alloc::string::String
+pub net_remote::S3Config::endpoint: alloc::string::String
+pub net_remote::S3Config::folder: alloc::string::String
+pub net_remote::S3Config::path_style: bool
+pub net_remote::S3Config::region: alloc::string::String
+pub net_remote::S3Config::secret_key: alloc::string::String
+pub net_remote::S3Config::timeout: core::time::Duration
+impl net_remote::S3Config
+pub fn net_remote::S3Config::allow_plain_http(self, bool) -> net_remote::S3Config
+pub fn net_remote::S3Config::folder(self, impl core::convert::Into<alloc::string::String>) -> net_remote::S3Config
+pub fn net_remote::S3Config::new(impl core::convert::Into<alloc::string::String>, impl core::convert::Into<alloc::string::String>, impl core::convert::Into<alloc::string::String>, impl core::convert::Into<alloc::string::String>) -> net_remote::S3Config
+pub fn net_remote::S3Config::path_style(self, bool) -> net_remote::S3Config
+pub fn net_remote::S3Config::region(self, impl core::convert::Into<alloc::string::String>) -> net_remote::S3Config
+pub fn net_remote::S3Config::timeout(self, core::time::Duration) -> net_remote::S3Config
+impl core::clone::Clone for net_remote::S3Config
+pub fn net_remote::S3Config::clone(&self) -> Self
+impl core::fmt::Debug for net_remote::S3Config
+pub fn net_remote::S3Config::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct net_remote::Sftp
+impl net_remote::Sftp
+pub fn net_remote::Sftp::connect(net_remote::SftpConfig) -> net_remote::Result<net_remote::Sftp>
+impl net_remote::Remote for net_remote::Sftp
+pub fn net_remote::Sftp::list(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<net_remote::Entry>>
+pub fn net_remote::Sftp::make_dirs(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::Sftp::read(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::Sftp::read_into(&self, &net_remote::RemotePath, &mut dyn core::io::write::Write) -> net_remote::Result<u64>
+pub fn net_remote::Sftp::read_range(&self, &net_remote::RemotePath, u64, u64) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::Sftp::remove(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::Sftp::rename(&self, &net_remote::RemotePath, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::Sftp::stat(&self, &net_remote::RemotePath) -> net_remote::Result<core::option::Option<net_remote::Entry>>
+pub fn net_remote::Sftp::write(&self, &net_remote::RemotePath, &[u8]) -> net_remote::Result<()>
+pub fn net_remote::Sftp::write_from(&self, &net_remote::RemotePath, &mut dyn alloc::io::read::Read) -> net_remote::Result<u64>
+#[non_exhaustive] pub struct net_remote::SftpConfig
+pub net_remote::SftpConfig::folder: alloc::string::String
+pub net_remote::SftpConfig::host: alloc::string::String
+pub net_remote::SftpConfig::host_key: core::option::Option<alloc::string::String>
+pub net_remote::SftpConfig::key_passphrase: core::option::Option<alloc::string::String>
+pub net_remote::SftpConfig::password: core::option::Option<alloc::string::String>
+pub net_remote::SftpConfig::port: u16
+pub net_remote::SftpConfig::private_key: core::option::Option<alloc::string::String>
+pub net_remote::SftpConfig::timeout: core::time::Duration
+pub net_remote::SftpConfig::user: alloc::string::String
+impl net_remote::SftpConfig
+pub fn net_remote::SftpConfig::folder(self, impl core::convert::Into<alloc::string::String>) -> net_remote::SftpConfig
+pub fn net_remote::SftpConfig::host_key(self, impl core::convert::Into<alloc::string::String>) -> net_remote::SftpConfig
+pub fn net_remote::SftpConfig::new(impl core::convert::Into<alloc::string::String>, impl core::convert::Into<alloc::string::String>) -> net_remote::SftpConfig
+pub fn net_remote::SftpConfig::password(self, impl core::convert::Into<alloc::string::String>) -> net_remote::SftpConfig
+pub fn net_remote::SftpConfig::port(self, u16) -> net_remote::SftpConfig
+pub fn net_remote::SftpConfig::private_key(self, impl core::convert::Into<alloc::string::String>, core::option::Option<alloc::string::String>) -> net_remote::SftpConfig
+pub fn net_remote::SftpConfig::timeout(self, core::time::Duration) -> net_remote::SftpConfig
+impl core::clone::Clone for net_remote::SftpConfig
+pub fn net_remote::SftpConfig::clone(&self) -> Self
+impl core::fmt::Debug for net_remote::SftpConfig
+pub fn net_remote::SftpConfig::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct net_remote::Smb
+impl net_remote::Smb
+pub fn net_remote::Smb::connect(net_remote::SmbConfig) -> net_remote::Result<net_remote::Smb>
+impl net_remote::Remote for net_remote::Smb
+pub fn net_remote::Smb::list(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<net_remote::Entry>>
+pub fn net_remote::Smb::make_dirs(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::Smb::read(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::Smb::read_into(&self, &net_remote::RemotePath, &mut dyn core::io::write::Write) -> net_remote::Result<u64>
+pub fn net_remote::Smb::read_range(&self, &net_remote::RemotePath, u64, u64) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::Smb::remove(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::Smb::rename(&self, &net_remote::RemotePath, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::Smb::stat(&self, &net_remote::RemotePath) -> net_remote::Result<core::option::Option<net_remote::Entry>>
+pub fn net_remote::Smb::write(&self, &net_remote::RemotePath, &[u8]) -> net_remote::Result<()>
+pub fn net_remote::Smb::write_from(&self, &net_remote::RemotePath, &mut dyn alloc::io::read::Read) -> net_remote::Result<u64>
+#[non_exhaustive] pub struct net_remote::SmbConfig
+pub net_remote::SmbConfig::domain: core::option::Option<alloc::string::String>
+pub net_remote::SmbConfig::folder: alloc::string::String
+pub net_remote::SmbConfig::password: alloc::string::String
+pub net_remote::SmbConfig::require_encryption: bool
+pub net_remote::SmbConfig::server: alloc::string::String
+pub net_remote::SmbConfig::share: alloc::string::String
+pub net_remote::SmbConfig::timeout: core::time::Duration
+pub net_remote::SmbConfig::user: alloc::string::String
+impl net_remote::SmbConfig
+pub fn net_remote::SmbConfig::domain(self, impl core::convert::Into<alloc::string::String>) -> net_remote::SmbConfig
+pub fn net_remote::SmbConfig::folder(self, impl core::convert::Into<alloc::string::String>) -> net_remote::SmbConfig
+pub fn net_remote::SmbConfig::new(impl core::convert::Into<alloc::string::String>, impl core::convert::Into<alloc::string::String>, impl core::convert::Into<alloc::string::String>, impl core::convert::Into<alloc::string::String>) -> net_remote::SmbConfig
+pub fn net_remote::SmbConfig::require_encryption(self, bool) -> net_remote::SmbConfig
+pub fn net_remote::SmbConfig::timeout(self, core::time::Duration) -> net_remote::SmbConfig
+impl core::clone::Clone for net_remote::SmbConfig
+pub fn net_remote::SmbConfig::clone(&self) -> Self
+impl core::fmt::Debug for net_remote::SmbConfig
+pub fn net_remote::SmbConfig::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct net_remote::WebDav
+impl net_remote::WebDav
+pub fn net_remote::WebDav::new(net_remote::WebDavConfig) -> net_remote::Result<net_remote::WebDav>
+impl net_remote::Remote for net_remote::WebDav
+pub fn net_remote::WebDav::list(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<net_remote::Entry>>
+pub fn net_remote::WebDav::make_dirs(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::WebDav::read(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::WebDav::read_into(&self, &net_remote::RemotePath, &mut dyn core::io::write::Write) -> net_remote::Result<u64>
+pub fn net_remote::WebDav::read_range(&self, &net_remote::RemotePath, u64, u64) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::WebDav::remove(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::WebDav::rename(&self, &net_remote::RemotePath, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::WebDav::stat(&self, &net_remote::RemotePath) -> net_remote::Result<core::option::Option<net_remote::Entry>>
+pub fn net_remote::WebDav::write(&self, &net_remote::RemotePath, &[u8]) -> net_remote::Result<()>
+pub fn net_remote::WebDav::write_from(&self, &net_remote::RemotePath, &mut dyn alloc::io::read::Read) -> net_remote::Result<u64>
+#[non_exhaustive] pub struct net_remote::WebDavConfig
+pub net_remote::WebDavConfig::allow_plain_http: bool
+pub net_remote::WebDavConfig::password: core::option::Option<alloc::string::String>
+pub net_remote::WebDavConfig::timeout: core::time::Duration
+pub net_remote::WebDavConfig::url: alloc::string::String
+pub net_remote::WebDavConfig::user: core::option::Option<alloc::string::String>
+impl net_remote::WebDavConfig
+pub fn net_remote::WebDavConfig::allow_plain_http(self, bool) -> net_remote::WebDavConfig
+pub fn net_remote::WebDavConfig::new(impl core::convert::Into<alloc::string::String>) -> net_remote::WebDavConfig
+pub fn net_remote::WebDavConfig::sign_in(self, impl core::convert::Into<alloc::string::String>, impl core::convert::Into<alloc::string::String>) -> net_remote::WebDavConfig
+pub fn net_remote::WebDavConfig::timeout(self, core::time::Duration) -> net_remote::WebDavConfig
+impl core::clone::Clone for net_remote::WebDavConfig
+pub fn net_remote::WebDavConfig::clone(&self) -> Self
+impl core::fmt::Debug for net_remote::WebDavConfig
+pub fn net_remote::WebDavConfig::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub trait net_remote::Remote: core::marker::Send + core::marker::Sync
+pub fn net_remote::Remote::list(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<net_remote::Entry>>
+pub fn net_remote::Remote::make_dirs(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::Remote::read(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::Remote::read_into(&self, &net_remote::RemotePath, &mut dyn core::io::write::Write) -> net_remote::Result<u64>
+pub fn net_remote::Remote::read_range(&self, &net_remote::RemotePath, u64, u64) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::Remote::remove(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::Remote::rename(&self, &net_remote::RemotePath, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::Remote::stat(&self, &net_remote::RemotePath) -> net_remote::Result<core::option::Option<net_remote::Entry>>
+pub fn net_remote::Remote::write(&self, &net_remote::RemotePath, &[u8]) -> net_remote::Result<()>
+pub fn net_remote::Remote::write_from(&self, &net_remote::RemotePath, &mut dyn alloc::io::read::Read) -> net_remote::Result<u64>
+impl net_remote::Remote for net_remote::LocalFolder
+pub fn net_remote::LocalFolder::list(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<net_remote::Entry>>
+pub fn net_remote::LocalFolder::make_dirs(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::LocalFolder::read(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::LocalFolder::read_into(&self, &net_remote::RemotePath, &mut dyn core::io::write::Write) -> net_remote::Result<u64>
+pub fn net_remote::LocalFolder::read_range(&self, &net_remote::RemotePath, u64, u64) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::LocalFolder::remove(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::LocalFolder::rename(&self, &net_remote::RemotePath, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::LocalFolder::stat(&self, &net_remote::RemotePath) -> net_remote::Result<core::option::Option<net_remote::Entry>>
+pub fn net_remote::LocalFolder::write(&self, &net_remote::RemotePath, &[u8]) -> net_remote::Result<()>
+pub fn net_remote::LocalFolder::write_from(&self, &net_remote::RemotePath, &mut dyn alloc::io::read::Read) -> net_remote::Result<u64>
+impl net_remote::Remote for net_remote::S3
+pub fn net_remote::S3::list(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<net_remote::Entry>>
+pub fn net_remote::S3::make_dirs(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::S3::read(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::S3::read_into(&self, &net_remote::RemotePath, &mut dyn core::io::write::Write) -> net_remote::Result<u64>
+pub fn net_remote::S3::read_range(&self, &net_remote::RemotePath, u64, u64) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::S3::remove(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::S3::rename(&self, &net_remote::RemotePath, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::S3::stat(&self, &net_remote::RemotePath) -> net_remote::Result<core::option::Option<net_remote::Entry>>
+pub fn net_remote::S3::write(&self, &net_remote::RemotePath, &[u8]) -> net_remote::Result<()>
+pub fn net_remote::S3::write_from(&self, &net_remote::RemotePath, &mut dyn alloc::io::read::Read) -> net_remote::Result<u64>
+impl net_remote::Remote for net_remote::Sftp
+pub fn net_remote::Sftp::list(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<net_remote::Entry>>
+pub fn net_remote::Sftp::make_dirs(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::Sftp::read(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::Sftp::read_into(&self, &net_remote::RemotePath, &mut dyn core::io::write::Write) -> net_remote::Result<u64>
+pub fn net_remote::Sftp::read_range(&self, &net_remote::RemotePath, u64, u64) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::Sftp::remove(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::Sftp::rename(&self, &net_remote::RemotePath, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::Sftp::stat(&self, &net_remote::RemotePath) -> net_remote::Result<core::option::Option<net_remote::Entry>>
+pub fn net_remote::Sftp::write(&self, &net_remote::RemotePath, &[u8]) -> net_remote::Result<()>
+pub fn net_remote::Sftp::write_from(&self, &net_remote::RemotePath, &mut dyn alloc::io::read::Read) -> net_remote::Result<u64>
+impl net_remote::Remote for net_remote::Smb
+pub fn net_remote::Smb::list(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<net_remote::Entry>>
+pub fn net_remote::Smb::make_dirs(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::Smb::read(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::Smb::read_into(&self, &net_remote::RemotePath, &mut dyn core::io::write::Write) -> net_remote::Result<u64>
+pub fn net_remote::Smb::read_range(&self, &net_remote::RemotePath, u64, u64) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::Smb::remove(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::Smb::rename(&self, &net_remote::RemotePath, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::Smb::stat(&self, &net_remote::RemotePath) -> net_remote::Result<core::option::Option<net_remote::Entry>>
+pub fn net_remote::Smb::write(&self, &net_remote::RemotePath, &[u8]) -> net_remote::Result<()>
+pub fn net_remote::Smb::write_from(&self, &net_remote::RemotePath, &mut dyn alloc::io::read::Read) -> net_remote::Result<u64>
+impl net_remote::Remote for net_remote::WebDav
+pub fn net_remote::WebDav::list(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<net_remote::Entry>>
+pub fn net_remote::WebDav::make_dirs(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::WebDav::read(&self, &net_remote::RemotePath) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::WebDav::read_into(&self, &net_remote::RemotePath, &mut dyn core::io::write::Write) -> net_remote::Result<u64>
+pub fn net_remote::WebDav::read_range(&self, &net_remote::RemotePath, u64, u64) -> net_remote::Result<alloc::vec::Vec<u8>>
+pub fn net_remote::WebDav::remove(&self, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::WebDav::rename(&self, &net_remote::RemotePath, &net_remote::RemotePath) -> net_remote::Result<()>
+pub fn net_remote::WebDav::stat(&self, &net_remote::RemotePath) -> net_remote::Result<core::option::Option<net_remote::Entry>>
+pub fn net_remote::WebDav::write(&self, &net_remote::RemotePath, &[u8]) -> net_remote::Result<()>
+pub fn net_remote::WebDav::write_from(&self, &net_remote::RemotePath, &mut dyn alloc::io::read::Read) -> net_remote::Result<u64>
+pub fn net_remote::is_temporary(&str) -> bool
+pub type net_remote::Result<T> = core::result::Result<T, net_remote::Error>
