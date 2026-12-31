@@ -9,7 +9,7 @@ name: CI
 # names that submodule and the commit.
 on:
   push:
-    branches: [main, "ci/**"]
+    branches: [develop, main, "ci/**"]
   pull_request:
   workflow_dispatch:
 

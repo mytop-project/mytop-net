@@ -3,6 +3,12 @@
 All notable changes to mytop-net (droidtop-shared until 0.2.0). Versions follow [Semantic Versioning](https://semver.org/)
 (in 0.x, only a new minor version may break the API; CI enforces it).
 
+## [Unreleased]
+
+### Added
+- `libonii-net`, mytop-net's shares and Tailscale status as a shared library with a C interface (new crate `abi/`, package `onii-net`; mytop-project/tracker#1035, dynamic linking). `abi/onii-net.h` and `abi/onii-net.symbols` are its checked-in spec; the manual `abi` workflow checks them, the soname (`libonii-net.so.0.2`) and a C program against the built library. Nothing that uses `net-remote` or `net-tailscale` changes yet.
+- CI also runs on `develop`.
+
 ## [0.2.7]
 
 ### Added

@@ -1,0 +1,86 @@
+name: Shared library ABI
+
+# libonii-net, mytop-net's shares and Tailscale status as a shared library with a C interface
+# (mytop-project/tracker#1035, step 3; the owner, 2026-12-31: "I definitely wanna do dynamic linking from now on",
+# "One C interface"). Checks that the built library's soname, exported symbols and header match the checked-in
+# spec (abi/onii-net.h, abi/onii-net.symbols), runs a C program against it, and keeps the library as an
+# artifact. Run by hand on develop, like the other builds.
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Branch, tag or commit SHA to check (defaults to the selected ref)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.source_ref || github.sha }}
+          persist-credentials: false
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: taiki-e/install-action@0e09747a63ae497bf945b3dcaf38fef0050d0109 # v2.62.0
+        with:
+          tool: cbindgen
+      - name: Build the shared library
+        run: cargo build --release -p onii-net
+      - name: Tests
+        run: cargo test -p onii-net
+      - name: The soname carries the ABI version
+        run: |
+          set -eu
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "onii-net") | .version')
+          major=${version%%.*}; rest=${version#*.}; minor=${rest%%.*}
+          if [ "$major" = 0 ]; then abi="0.$minor"; else abi="$major"; fi
+          soname=$(readelf -d target/release/libonii_net.so | sed -n 's/.*Library soname: \[\(.*\)\]/\1/p')
+          echo "soname: $soname"
+          test "$soname" = "libonii-net.so.$abi"
+          echo "ABI=$abi" >> "$GITHUB_ENV"
+      - name: The exported symbols match abi/onii-net.symbols
+        run: |
+          set -eu
+          nm -D --defined-only target/release/libonii_net.so | awk '$2 == "T" {print $3}' | sed 's/@.*//' | sort > "$RUNNER_TEMP/symbols"
+          if ! diff -u abi/onii-net.symbols "$RUNNER_TEMP/symbols"; then
+            echo "::error::the exported symbols differ from abi/onii-net.symbols"
+            exit 1
+          fi
+      - name: The header matches abi/onii-net.h
+        run: |
+          set -eu
+          cbindgen --config abi/cbindgen.toml --crate onii-net --output "$RUNNER_TEMP/onii-net.h"
+          if ! diff -u abi/onii-net.h "$RUNNER_TEMP/onii-net.h"; then
+            { echo '### Generated header'; echo; echo '```c'; cat "$RUNNER_TEMP/onii-net.h"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            echo "----- generated header -----"; cat "$RUNNER_TEMP/onii-net.h"; echo "----- end -----"
+            echo "::error::abi/onii-net.h differs from what cbindgen generates; the generated one is in the step summary"
+            exit 1
+          fi
+      - name: A C program links the installed library
+        run: |
+          set -eu
+          lib=$RUNNER_TEMP/lib
+          mkdir -p "$lib"
+          cp target/release/libonii_net.so "$lib/libonii-net.so.$ABI"
+          ln -s "libonii-net.so.$ABI" "$lib/libonii-net.so"
+          cc -Wall -Werror -o "$RUNNER_TEMP/smoke" abi/tests/smoke.c -Iabi -L"$lib" -lonii-net
+          readelf -d "$RUNNER_TEMP/smoke" | grep -F "Shared library: [libonii-net.so.$ABI]"
+          LD_LIBRARY_PATH="$lib" "$RUNNER_TEMP/smoke"
+      - name: Keep the library
+        run: |
+          set -eu
+          out=$RUNNER_TEMP/out
+          mkdir -p "$out"
+          cp target/release/libonii_net.so "$out/libonii-net.so.$ABI"
+          cp abi/onii-net.h abi/onii-net.symbols "$out/"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: libonii-net-linux-x86_64
+          path: ${{ runner.temp }}/out
+

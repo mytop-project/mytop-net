@@ -1,0 +1,27 @@
+[package]
+name = "onii-net"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "mytop-net's shares and Tailscale status as a shared library with a C interface"
+
+# One installed copy serves every program on a device (mytop-project/tracker#1035, section 7; the owner,
+# 2026-12-31: "I definitely wanna do dynamic linking from now on" and "One C interface"). onii-net.h is the ABI;
+# onii-net.symbols lists every exported symbol, and the abi workflow checks both against the built library.
+[lib]
+name = "onii_net"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# The same backends net-remote builds by default. A build without them answers ONII_NET_ERR_UNSUPPORTED for that
+# kind of share.
+default = ["sftp", "smb"]
+sftp = ["net-remote/sftp"]
+smb = ["net-remote/smb"]
+
+[dependencies]
+net-remote = { path = "../crates/remote", default-features = false }
+net-tailscale = { path = "../crates/tailscale" }
+serde_json.workspace = true

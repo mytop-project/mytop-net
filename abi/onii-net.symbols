@@ -1,0 +1,13 @@
+onii_net_remote_error
+onii_net_remote_free
+onii_net_remote_list
+onii_net_remote_make_dirs
+onii_net_remote_open
+onii_net_remote_read_into
+onii_net_remote_read_range
+onii_net_remote_remove
+onii_net_remote_rename
+onii_net_remote_stat
+onii_net_remote_write_from
+onii_net_tailscale_status
+onii_net_version

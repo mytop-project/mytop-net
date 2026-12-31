@@ -3,7 +3,7 @@
 # which CI checks this version against.
 [workspace]
 resolver = "2"
-members = ["crates/remote", "crates/tailscale"]
+members = ["crates/remote", "crates/tailscale", "abi"]
 
 [workspace.package]
 version = "0.2.7"
