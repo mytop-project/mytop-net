@@ -6,6 +6,14 @@ name: Shared library ABI
 # spec (abi/onii-net.h, abi/onii-net.symbols), runs a C program against it, and keeps the library as an
 # artifact. Run by hand on develop, like the other builds.
 on:
+  # mytop-net's default branch is still main, which a manual run needs the workflow on; until develop is the
+  # default, a push that changes the library runs it too.
+  push:
+    branches: [develop]
+    paths:
+      - "abi/**"
+      - "crates/**"
+      - ".github/workflows/abi.yml"
   workflow_dispatch:
     inputs:
       source_ref:
