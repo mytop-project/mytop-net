@@ -1,0 +1,78 @@
+name: Linux packages
+
+# libonii-net, mytop-net's shared library (mytop-project/tracker#1035, section 7), as libonii-net<ABI> .deb and
+# .rpm for x86_64 and aarch64. Each is installed on a clean Ubuntu and Fedora, the loader finds it by its soname,
+# a C program links it, and it is removed again before it is kept as an artifact. Runs on pushes to develop
+# that change the library and by hand.
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "abi/**"
+      - "crates/**"
+      - "packaging/linux/**"
+      - ".github/workflows/packages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: x86_64
+          - os: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          # net-remote's SMB backend builds vendor/libsmb2.
+          submodules: true
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        with:
+          key: packages-${{ matrix.arch }}
+      - name: Build the library
+        run: cargo build --release -p onii-net --lib
+      - name: Pack it
+        run: sh packaging/linux/build.sh "${{ matrix.arch }}" target/release/libonii_net.so linux
+      - name: The .deb installs on a clean Ubuntu, links, and removes cleanly
+        run: |
+          set -eu
+          for deb in linux/*.deb; do dpkg-deb -I "$deb"; dpkg-deb -c "$deb"; done
+          docker run --rm -v "$PWD/linux:/pkg:ro" -v "$PWD/abi/tests/smoke.c:/tests/smoke.c:ro" ubuntu:24.04 sh -c '
+            set -eu
+            apt-get update -qq
+            apt-get install -y -qq /pkg/*.deb gcc libc6-dev
+            ldconfig -p | grep -F libonii-net.so.
+            test -f /usr/include/onii-net.h
+            cc -Wall -Werror -o /tmp/smoke /tests/smoke.c -lonii-net
+            /tmp/smoke
+            name=$(dpkg-deb -f /pkg/*.deb Package)
+            apt-get remove -y -qq "$name"
+            if ls /usr/lib/*/libonii-net.so.* >/dev/null 2>&1; then echo "left behind"; exit 1; fi'
+      - name: The .rpm installs on a clean Fedora, links, and removes cleanly
+        run: |
+          set -eu
+          docker run --rm -v "$PWD/linux:/pkg:ro" -v "$PWD/abi/tests/smoke.c:/tests/smoke.c:ro" fedora:42 sh -c '
+            set -eu
+            rpm -qpi /pkg/*.rpm
+            rpm -qpl /pkg/*.rpm
+            dnf install -y -q /pkg/*.rpm gcc
+            ldconfig -p | grep -F libonii-net.so.
+            test -f /usr/include/onii-net.h
+            cc -Wall -Werror -o /tmp/smoke /tests/smoke.c -lonii-net
+            /tmp/smoke
+            rpm -e "$(rpm -qp --qf "%{NAME}" /pkg/*.rpm)"
+            if ls /usr/lib64/libonii-net.so.* >/dev/null 2>&1; then echo "left behind"; exit 1; fi'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: libonii-net-linux-${{ matrix.arch }}
+          path: linux

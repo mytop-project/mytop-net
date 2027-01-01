@@ -1,0 +1,51 @@
+# libonii-net: mytop-net's shares and Tailscale status as one shared library every program on the computer
+# links (mytop-project/tracker#1035, section 7). build.sh fills in the variables. One package per ABI:
+# the name carries it (0.41), so a breaking release installs beside this one until no app needs it.
+name: libonii-net${ABI}
+arch: ${NFPM_ARCH}
+platform: linux
+version: ${PKG_VERSION}
+release: ${PKG_RELEASE}
+section: libs
+priority: optional
+maintainer: Onii Mediaworks <noreply@github.com>
+vendor: Onii Mediaworks
+homepage: https://github.com/mytop-project/mytop-net
+license: GPL-3.0-only
+description: |-
+  Onii Rainbow network library (shares and Tailscale status)
+  The person's own shares (a local folder, WebDAV, SFTP, S3 and SMB) and the
+  local Tailscale node, as one shared library the Onii Rainbow programs share,
+  with a C interface (onii-net.h).
+provides:
+  - libonii-net.so.${ABI}
+contents:
+  - src: ${STAGE}/lib/libonii-net.so.${ABI}
+    dst: /usr/lib/${DEB_MULTIARCH}/libonii-net.so.${ABI}
+    packager: deb
+  - src: libonii-net.so.${ABI}
+    dst: /usr/lib/${DEB_MULTIARCH}/libonii-net.so
+    type: symlink
+    packager: deb
+  - src: ${STAGE}/lib/libonii-net.so.${ABI}
+    dst: /usr/lib64/libonii-net.so.${ABI}
+    packager: rpm
+  - src: libonii-net.so.${ABI}
+    dst: /usr/lib64/libonii-net.so
+    type: symlink
+    packager: rpm
+  - src: ${STAGE}/include/onii-net.h
+    dst: /usr/include/onii-net.h
+  - src: ${STAGE}/LICENSE
+    dst: /usr/share/doc/libonii-net${ABI}/LICENSE
+scripts:
+  postinstall: ${PKGFILES}/ldconfig.sh
+  postremove: ${PKGFILES}/ldconfig.sh
+overrides:
+  deb:
+    depends:
+      - libc6 (>= ${LIB_GLIBC_MIN})
+      - libgcc-s1
+  rpm:
+    depends:
+      - glibc >= ${LIB_GLIBC_MIN}
