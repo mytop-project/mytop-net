@@ -9,7 +9,7 @@ name: CI
 # names that submodule and the commit.
 on:
   push:
-    branches: [develop, main, "ci/**"]
+    branches: [develop, main, unstable, testing, stable, "ci/**"]
   pull_request:
   workflow_dispatch:
 
@@ -338,9 +338,22 @@ jobs:
       rust: true
       submodules: "true"
 
+  # The Python release policy below is the same one the other libraries use (mytop-sync tools/release_channel.py).
+  release-policy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/test_release_channel.py
+
+  # A green push to a release channel (unstable, testing, stable) publishes its version there: v<version> on
+  # stable, v<version>-<channel> otherwise, as a GitHub release (a pre-release off stable). Programs and the other
+  # libraries pin those tags (#867 D2). To release, raise lib.version in gradle.properties and the Cargo version
+  # (and the CHANGELOG) in the change that needs it, then promote the passing commit to a channel.
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [test, api-compat, rust, rust-semver, droidtop, enginehost, spec]
+    if: github.server_url == 'https://github.com' && github.event_name == 'push' && (github.ref == 'refs/heads/stable' || github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/unstable')
+    needs: [test, api-compat, rust, rust-semver, droidtop, enginehost, spec, release-policy]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -348,18 +361,58 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Tag this version if it is new
+      - name: Publish this version on its channel if it is new
         env:
           GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
         run: |
           set -eu
           version="$(sed -n 's/^lib\.version=//p' gradle.properties)"
           [ -n "$version" ] || { echo "no lib.version in gradle.properties" >&2; exit 1; }
-          tag="v$version"
-          if gh api "repos/$REPO/git/ref/tags/$tag" >/dev/null 2>&1; then
-            echo "$tag is already released"
-          else
-            gh api -X POST "repos/$REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
-            echo "released $tag at $GITHUB_SHA"
-          fi
+          python3 tools/release_channel.py "$version"
+
+  # libonii-net's .deb and .rpm on the release just published (packaging/linux; tracker #1035), each checked on
+  # a clean system first by the packages workflow's same steps.
+  release-packages:
+    needs: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: x86_64
+          - os: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+      - name: Build and pack libonii-net
+        run: |
+          set -eu
+          cargo build --release -p onii-net --lib
+          sh packaging/linux/build.sh "${{ matrix.arch }}" target/release/libonii_net.so linux
+      - name: Install it on a clean Ubuntu and Fedora
+        run: |
+          set -eu
+          docker run --rm -v "$PWD/linux:/pkg:ro" -v "$PWD/abi/tests/smoke.c:/tests/smoke.c:ro" ubuntu:24.04 sh -c '
+            set -eu; apt-get update -qq; apt-get install -y -qq /pkg/*.deb gcc libc6-dev
+            cc -Wall -Werror -o /tmp/smoke /tests/smoke.c -lonii-net; /tmp/smoke'
+          docker run --rm -v "$PWD/linux:/pkg:ro" -v "$PWD/abi/tests/smoke.c:/tests/smoke.c:ro" fedora:42 sh -c '
+            set -eu; dnf install -y -q /pkg/*.rpm gcc
+            cc -Wall -Werror -o /tmp/smoke /tests/smoke.c -lonii-net; /tmp/smoke'
+      - name: Attach them to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -eu
+          version="$(sed -n 's/^lib\.version=//p' gradle.properties)"
+          if [ "$BRANCH" = stable ]; then tag="v$version"; else tag="v$version-$BRANCH"; fi
+          (cd linux && sha256sum -- * > "SHA256SUMS-$(uname -m)")
+          gh release upload "$tag" linux/* --repo "$REPO" --clobber
