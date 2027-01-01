@@ -1,0 +1,15 @@
+# Rust's way in to the shared library libonii-net (mytop-project/tracker#1035, 7.2): a raw binding crate
+# (onii-net-sys) and a thin safe wrapper (onii-net-rs) that keeps net-remote's Remote, RemotePath, Entry and
+# Error. Both stay static in the program that uses them; the library they call is the one shared copy.
+#
+# A workspace of its own, outside mytop-net's: linking these needs the built library, which the main
+# workspace's builds and tests don't have. The abi workflow builds the library first, then tests these.
+[workspace]
+resolver = "2"
+members = ["sys", "rust"]
+
+[workspace.package]
+version = "0.2.7"
+edition = "2021"
+license = "GPL-3.0-only"
+rust-version = "1.89"

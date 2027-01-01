@@ -1,0 +1,14 @@
+[package]
+name = "onii-net-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Safe Rust wrapper over libonii-net: mytop-net's shares and Tailscale status from the shared library"
+
+[lib]
+name = "onii_net_rs"
+
+[dependencies]
+onii-net-sys = { path = "../sys" }
+serde_json = "1"
