@@ -121,3 +121,84 @@ jobs:
           name: libonii-net-linux-x86_64
           path: ${{ runner.temp }}/out
 
+
+  android:
+    # Each APK carries its own copy (tracker #1035, 7.3), named as Android loads it: libonii_net.so.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.source_ref || github.sha }}
+          persist-credentials: false
+          submodules: true
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        with:
+          key: abi-android
+          workspaces: |
+            .
+            abi/bindings
+      - name: Build the library and the Rust wrapper for Android
+        run: |
+          set -eu
+          cargo install cargo-ndk --locked
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          cargo ndk -t arm64-v8a -t x86_64 -P 26 -o "$RUNNER_TEMP/jniLibs" build --release -p onii-net
+          for abi in arm64-v8a x86_64; do
+            (cd abi/bindings && ONII_NET_LIB_DIR="$RUNNER_TEMP/jniLibs/$abi" \
+              cargo ndk -t "$abi" -P 26 build --locked --release -p onii-net-rs)
+          done
+      - name: Named by its file, exporting the listed symbols
+        run: |
+          set -eu
+          bin=$(ls -d "$ANDROID_NDK_LATEST_HOME"/toolchains/llvm/prebuilt/*/bin | head -1)
+          for abi in arm64-v8a x86_64; do
+            so="$RUNNER_TEMP/jniLibs/$abi/libonii_net.so"
+            "$bin/llvm-readelf" -d "$so" | grep SONAME | grep -qF "[libonii_net.so]"
+            "$bin/llvm-nm" -D --defined-only "$so" | awk '$2 == "T" {print $3}' | sed 's/@.*//' | sort > "$RUNNER_TEMP/symbols-$abi"
+            diff -u abi/onii-net.symbols "$RUNNER_TEMP/symbols-$abi"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: libonii-net-android
+          path: ${{ runner.temp }}/jniLibs
+
+  windows:
+    # On Windows an SMB share is a \\server\share folder, so the library is built without libsmb2 (crates/remote).
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.source_ref || github.sha }}
+          persist-credentials: false
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        with:
+          key: abi-windows
+          workspaces: |
+            .
+            abi/bindings
+      - name: Build the library
+        run: cargo build --release -p onii-net
+      - name: The Rust wrapper links the DLL and passes its tests
+        shell: bash
+        run: |
+          set -eu
+          export ONII_NET_LIB_DIR="$(cygpath -w "$PWD/target/release")"
+          export PATH="$PWD/target/release:$PATH"
+          cd abi/bindings
+          cargo test --locked
+      - name: Keep the DLL
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p out
+          cp target/release/onii_net.dll target/release/onii_net.dll.lib abi/onii-net.h abi/onii-net.symbols out/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: libonii-net-windows-x86_64
+          path: out
